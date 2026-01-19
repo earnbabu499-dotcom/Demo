@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Earning Hub Platform</title>
+    
+    <!-- External Assets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg: #020617;
+            --surface: #0f172a;
+            --accent: #f59e0b;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-overflow-scrolling: touch;
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+        }
+
+        .btn-orange {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.4);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-orange:active { transform: scale(0.96); opacity: 0.9; }
+
+        .input-hub {
+            background: rgba(0, 0, 0, 0.5) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            border-radius: 1.25rem;
+            padding: 1.1rem 1.25rem;
+            color: white;
+            width: 100%;
+            outline: none;
+            font-weight: 700;
+        }
+
+        .input-hub:focus { border-color: #f59e0b; }
+
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in { animation: fadeIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        
+        .task-card { transition: all 0.3s ease; cursor: pointer; }
+        .task-card:active { transform: scale(0.97); }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            z-index: 100;
+            border-top: 1px solid var(--border);
+        }
+
+        .refer-step-badge {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent);
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 900;
+            color: #000;
+        }
+
+        .dashed-border {
+            background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='24' ry='24' stroke='%23F59E0B' stroke-width='2' stroke-dasharray='8%2c 12' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
+            border-radius: 24px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            padding: 16px 24px;
+            border-radius: 16px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            max-width: 350px;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            border-left: 4px solid #10b981;
+        }
+        
+        .toast-error {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .toast-info {
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #f59e0b;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid var(--border);
+        }
+
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg);
+            z-index: 2000;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+
+        .admin-header {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-card {
+            background: var(--surface);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .status-pending {
+            color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+        }
+
+        .status-approved {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+        }
+
+        .status-rejected {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+        }
+
+        .admin-login-form {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 2px solid #f59e0b;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .quick-actions {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .quick-action-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Auth Page Styles */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .auth-card {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 100%;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 0.5rem;
+        }
+
+        .forgot-password a {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            text-decoration: none;
+        }
+
+        .forgot-password a:hover {
+            color: var(--accent);
+        }
+
+        .switch-auth {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .switch-auth a {
+            color: #f59e0b;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .switch-auth a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <div class="flex items-center space-x-3">
+            <i id="toast-icon" class="fas fa-check-circle"></i>
+            <div>
+                <p id="toast-title" class="text-sm font-black"></p>
+                <p id="toast-message" class="text-xs text-slate-400 mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Page (Register/Login) -->
+    <div id="auth-page" class="auth-container">
+        <div class="auth-card">
+            <!-- Logo and Title -->
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-amber-500/10 border border-amber-500/20 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-coins text-3xl text-amber-500"></i>
+                </div>
+                <h1 class="text-3xl font-black mb-2">Earning Hub</h1>
+                <p class="text-slate-400 text-sm">Earn Real Money Daily</p>
+                <div class="flex items-center justify-center space-x-2 mt-4">
+                    <span class="text-[10px] bg-emerald-500/10 text-emerald-500 px-3 py-1 rounded-full font-black uppercase">100% Safe</span>
+                    <span class="text-[10px] bg-blue-500/10 text-blue-500 px-3 py-1 rounded-full font-black uppercase">Instant Pay</span>
+                </div>
+            </div>
+
+            <!-- Register Form - FIRST VISIBLE -->
+            <div id="register-form" class="auth-form active">
+                <form id="registerForm" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                                <i class="fas fa-user mr-2"></i>First Name
+                            </label>
+                            <input type="text" id="register-firstname" placeholder="John" required 
+                                   class="input-hub text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                                <i class="fas fa-user mr-2"></i>Last Name
+                            </label>
+                            <input type="text" id="register-lastname" placeholder="Doe" required 
+                                   class="input-hub text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-envelope mr-2"></i>Email Address
+                        </label>
+                        <input type="email" id="register-email" placeholder="john@example.com" required 
+                               class="input-hub text-sm">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-user-tag mr-2"></i>Username
+                        </label>
+                        <input type="text" id="register-username" placeholder="Choose username" required 
+                               class="input-hub text-sm">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-lock mr-2"></i>Password
+                        </label>
+                        <input type="password" id="register-password" placeholder="Create password" required 
+                               class="input-hub text-sm">
+                        <p class="text-[10px] text-slate-500 mt-2">Minimum 6 characters with letters and numbers</p>
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-lock mr-2"></i>Confirm Password
+                        </label>
+                        <input type="password" id="register-confirm-password" placeholder="Confirm password" required 
+                               class="input-hub text-sm">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-gift mr-2"></i>Referral Code (Optional)
+                        </label>
+                        <input type="text" id="register-referral" placeholder="Enter referral code" 
+                               class="input-hub text-sm">
+                    </div>
+
+                    <div class="flex items-center">
+                        <input type="checkbox" id="register-terms" required class="mr-2">
+                        <label for="register-terms" class="text-xs text-slate-400">
+                            I agree to <a href="#" class="text-amber-500">Terms & Conditions</a> and <a href="#" class="text-amber-500">Privacy Policy</a>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full btn-orange py-4 rounded-xl font-black text-sm mt-4">
+                        <i class="fas fa-user-plus mr-2"></i> Create Account
+                    </button>
+
+                    <div class="switch-auth">
+                        <p class="text-slate-400 text-sm">Already have an account? 
+                            <a href="#" onclick="switchToLogin()" class="text-amber-500 font-bold">Login here</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Login Form -->
+            <div id="login-form" class="auth-form">
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-user mr-2"></i>Username or Email
+                        </label>
+                        <input type="text" id="login-username" placeholder="Enter username or email" required 
+                               class="input-hub text-sm">
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-lock mr-2"></i>Password
+                        </label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required 
+                               class="input-hub text-sm">
+                        <div class="forgot-password">
+                            <a href="#" onclick="showForgotPassword()">Forgot Password?</a>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full btn-orange py-4 rounded-xl font-black text-sm mt-6">
+                        <i class="fas fa-sign-in-alt mr-2"></i> Login Now
+                    </button>
+
+                    <div class="switch-auth">
+                        <p class="text-slate-400 text-sm">Don't have an account? 
+                            <a href="#" onclick="switchToRegister()" class="text-amber-500 font-bold">Register here</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgot-password-form" class="auth-form">
+                <div class="text-center mb-6">
+                    <div class="w-12 h-12 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-key text-blue-500"></i>
+                    </div>
+                    <h3 class="text-xl font-black">Reset Password</h3>
+                    <p class="text-slate-400 text-sm mt-1">Enter your email to reset password</p>
+                </div>
+
+                <form id="forgotPasswordForm" class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">
+                            <i class="fas fa-envelope mr-2"></i>Email Address
+                        </label>
+                        <input type="email" id="forgot-email" placeholder="Enter your email" required 
+                               class="input-hub text-sm">
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-500 py-4 rounded-xl font-black text-sm">
+                        <i class="fas fa-paper-plane mr-2"></i> Send Reset Link
+                    </button>
+                </form>
+
+                <div class="text-center mt-6">
+                    <button onclick="switchToLogin()" class="text-slate-400 text-sm">
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-login-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-crown text-2xl text-red-500"></i>
+                </div>
+                <h2 class="text-2xl font-black mb-2">Admin Access</h2>
+                <p class="text-slate-400 text-sm">Enter admin password</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Admin Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter password" 
+                           class="input-hub text-sm">
+                </div>
+
+                <button onclick="adminLogin()" id="admin-login-btn" class="w-full bg-gradient-to-r from-red-500 to-orange-500 py-4 rounded-xl font-black text-sm">
+                    Access Admin Panel
+                </button>
+
+                <div class="text-center">
+                    <button onclick="hideAdminLogin()" class="text-slate-400 text-sm">
+                        ← Back to App
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="admin-panel hidden">
+        <div class="admin-header">
+            <div class="flex items-center space-x-3">
+                <button onclick="logoutAdmin()" class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div>
+                    <h2 class="text-xl font-black">Admin Panel</h2>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest">Manage Platform</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="text-[10px] text-slate-500 uppercase">Total Users</p>
+                    <p id="total-users" class="text-lg font-black">0</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-slate-500 uppercase">Pending</p>
+                    <p id="pending-withdrawals" class="text-lg font-black">0</p>
+                </div>
+                <button onclick="refreshAdminData()" class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto p-4">
+            <!-- Add Task Section -->
+            <div class="admin-card mb-6">
+                <h3 class="text-lg font-black mb-4 flex items-center">
+                    <i class="fas fa-plus-circle text-amber-500 mr-2"></i>
+                    Add New Task
+                </h3>
+                <form id="add-task-form" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Task Name</label>
+                            <input type="text" id="task-name" placeholder="Subscribe to YouTube" required 
+                                   class="input-hub text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Reward (Coins)</label>
+                            <input type="number" id="task-reward" placeholder="50" required 
+                                   class="input-hub text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Task Description</label>
+                        <textarea id="task-description" placeholder="Watch and subscribe to our YouTube channel" 
+                                  class="input-hub text-sm h-24"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Task Type</label>
+                            <select id="task-type" class="input-hub text-sm">
+                                <option value="youtube">YouTube</option>
+                                <option value="telegram">Telegram</option>
+                                <option value="website">Website</option>
+                                <option value="app">App Install</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Task Link (Optional)</label>
+                            <input type="url" id="task-link" placeholder="https://youtube.com/c/..." 
+                                   class="input-hub text-sm">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full btn-orange py-4 rounded-xl font-black text-sm">
+                        <i class="fas fa-plus mr-2"></i> Add Task
+                    </button>
+                </form>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="admin-card text-center">
+                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-user-plus text-emerald-500"></i>
+                    </div>
+                    <p class="text-sm font-black">Add Demo Task</p>
+                    <button onclick="addDemoTask()" class="mt-2 text-xs text-slate-400 hover:text-white">Click to add</button>
+                </div>
+                <div class="admin-card text-center">
+                    <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-coins text-blue-500"></i>
+                    </div>
+                    <p class="text-sm font-black">Add Bonus</p>
+                    <button onclick="addBonusToAll()" class="mt-2 text-xs text-slate-400 hover:text-white">Give 100 coins</button>
+                </div>
+                <div class="admin-card text-center">
+                    <div class="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-download text-amber-500"></i>
+                    </div>
+                    <p class="text-sm font-black">Export Data</p>
+                    <button onclick="exportUsers()" class="mt-2 text-xs text-slate-400 hover:text-white">Download CSV</button>
+                </div>
+                <div class="admin-card text-center">
+                    <div class="w-12 h-12 bg-red-500/10 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-trash text-red-500"></i>
+                    </div>
+                    <p class="text-sm font-black">Clear Old Data</p>
+                    <button onclick="clearOldTasks()" class="mt-2 text-xs text-slate-400 hover:text-white">Cleanup</button>
+                </div>
+            </div>
+
+            <!-- Pending Withdrawals -->
+            <div class="admin-card mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-black flex items-center">
+                        <i class="fas fa-money-bill-wave text-amber-500 mr-2"></i>
+                        Pending Withdrawals
+                    </h3>
+                    <button onclick="approveAllWithdrawals()" class="bg-emerald-500/10 text-emerald-500 px-4 py-2 rounded-lg text-sm">
+                        Approve All
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Amount</th>
+                                <th>UPI ID</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="withdrawals-table">
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-slate-500">Loading withdrawals...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- All Users -->
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-black flex items-center">
+                        <i class="fas fa-users text-amber-500 mr-2"></i>
+                        All Users
+                    </h3>
+                    <div class="flex items-center space-x-2">
+                        <input type="text" id="search-user" placeholder="Search user..." 
+                               class="input-hub text-sm w-48" onkeyup="searchUsers()">
+                        <button onclick="refreshUsers()" class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Balance</th>
+                                <th>Earned</th>
+                                <th>Joined</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table">
+                            <tr>
+                                <td colspan="6" class="text-center py-8 text-slate-500">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden until login) -->
+    <div id="main-app" class="hidden">
+        <!-- Header -->
+        <nav class="sticky top-0 z-50 p-4 glass border-b border-white/5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <img src="https://i.ibb.co/b5WrsqXs/20260106-215033.png" class="h-10" alt="Logo">
+                <div class="flex flex-col">
+                    <span class="text-sm font-black uppercase tracking-widest leading-none">Earning Hub</span>
+                    <span class="text-[7px] font-bold text-slate-500 uppercase mt-0.5 tracking-[0.2em]">Verified Platform</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div id="user-info" class="bg-white/5 border border-white/5 px-3 py-1.5 rounded-xl flex items-center space-x-2">
+                    <div class="w-6 h-6 bg-amber-500 rounded flex items-center justify-center text-[10px] font-black text-white" id="user-avatar">U</div>
+                    <span id="username" class="text-[10px] font-black text-white">Loading...</span>
+                </div>
+                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-white/5 border border-white/5 text-white flex items-center justify-center">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </nav>
+
+        <main class="max-w-xl mx-auto px-4 py-8 pb-32">
+            <!-- Balance Dashboard -->
+            <div class="bg-gradient-to-br from-[#1e1b4b] to-[#0f172a] p-8 rounded-[2.5rem] border border-white/5 mb-8 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-8 opacity-10"><i class="fas fa-crown text-6xl text-amber-500"></i></div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Wallet Balance</p>
+                <div class="flex items-center space-x-4 mb-6">
+                    <span id="display-coins" class="text-6xl font-black">0</span>
+                    <i class="fas fa-coins text-amber-500 text-xl"></i>
+                </div>
+                <div class="bg-black/20 px-4 py-2 rounded-2xl border border-white/5 inline-block">
+                    <p id="display-cash" class="text-sm font-black text-emerald-500">₹0.00</p>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Containers -->
+            <div id="view-earn" class="view-content space-y-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2">Daily Tasks</h3>
+                    <button onclick="refreshTasks()" class="text-[10px] text-slate-500 font-black uppercase">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    </button>
+                </div>
+                <div id="tasks-container">
+                    <!-- Tasks will be loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- ENHANCED REFER SECTION -->
+            <div id="view-refer" class="view-content hidden space-y-6">
+                <div class="glass p-8 rounded-[3rem] border-white/5 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/10 blur-3xl rounded-full"></div>
+                    
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-20 h-20 bg-amber-500/10 border border-amber-500/20 rounded-3xl flex items-center justify-center mb-6">
+                            <i class="fas fa-user-plus text-3xl text-amber-500"></i>
+                        </div>
+                        <h2 class="text-3xl font-black mb-2 text-white">Referral Hub</h2>
+                        <p class="text-slate-500 text-[11px] uppercase font-black tracking-widest mb-10">Get <span class="text-amber-500">100 Coins</span> For Every Join</p>
+                        
+                        <!-- How it works -->
+                        <div class="grid grid-cols-3 gap-2 w-full mb-10">
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="refer-step-badge">1</div>
+                                <span class="text-[8px] font-black uppercase text-slate-400">Share Link</span>
+                            </div>
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="refer-step-badge">2</div>
+                                <span class="text-[8px] font-black uppercase text-slate-400">Friend Joins</span>
+                            </div>
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="refer-step-badge">3</div>
+                                <span class="text-[8px] font-black uppercase text-slate-400">Earn Bonus</span>
+                            </div>
+                        </div>
+
+                        <!-- Code Display -->
+                        <div class="dashed-border p-6 w-full mb-8 flex flex-col items-center justify-center bg-black/20">
+                            <span class="text-[10px] font-black text-slate-500 uppercase mb-3">Your Referral Code</span>
+                            <span id="referral-code" class="text-4xl font-black text-amber-500 tracking-[0.2em] uppercase">Loading...</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 w-full">
+                            <button onclick="copyReferral()" class="bg-white/5 hover:bg-white/10 text-white font-black py-5 rounded-[1.5rem] text-[10px] uppercase flex items-center justify-center space-x-2 border border-white/5">
+                                <i class="fas fa-copy"></i>
+                                <span>Copy Code</span>
+                            </button>
+                            <button onclick="shareInvite()" class="bg-[#25D366] hover:opacity-90 text-white font-black py-5 rounded-[1.5rem] text-[10px] uppercase flex items-center justify-center space-x-2">
+                                <i class="fab fa-whatsapp text-lg"></i>
+                                <span>Invite</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass p-6 rounded-[2rem] text-center">
+                        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Invites</p>
+                        <p id="total-invites" class="text-2xl font-black text-white">0</p>
+                    </div>
+                    <div class="glass p-6 rounded-[2rem] text-center">
+                        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Bonus</p>
+                        <p id="total-bonus" class="text-2xl font-black text-amber-500">0 <i class="fas fa-coins text-[10px]"></i></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ENHANCED WITHDRAW SECTION -->
+            <div id="view-withdraw" class="view-content hidden space-y-6">
+                <div class="glass rounded-[3rem] p-8 border-white/5">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h3 class="text-xl font-black uppercase text-white">Withdraw Funds</h3>
+                            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Instant UPI Payouts</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+                            <i class="fas fa-wallet text-amber-500"></i>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Amount Input -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center px-1">
+                                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Withdraw Amount</label>
+                                <span class="text-[10px] font-black text-emerald-500 uppercase" id="preview-cash-val">₹0.00</span>
+                            </div>
+                            <div class="relative">
+                                <input id="withdraw-amount" type="number" placeholder="Min 1,000" class="input-hub text-3xl font-black pr-20" oninput="updateWithdrawPreview(this.value)">
+                                <div class="absolute right-6 top-1/2 -translate-y-1/2 flex items-center space-x-1">
+                                    <i class="fas fa-coins text-amber-500"></i>
+                                    <span class="text-[10px] font-black text-slate-500">COINS</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI Input -->
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">Receiver UPI Address</label>
+                            <div class="relative">
+                                <input id="withdraw-upi" type="text" placeholder="username@upi" class="input-hub font-bold pl-14">
+                                <div class="absolute left-6 top-1/2 -translate-y-1/2">
+                                    <i class="fas fa-at text-slate-600"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Partners -->
+                        <div class="flex items-center justify-center space-x-6 py-4 opacity-30 grayscale hover:grayscale-0 transition-all">
+                            <i class="fab fa-google-pay text-3xl"></i>
+                            <span class="text-xl font-black">BHIM</span>
+                            <span class="text-xl font-black">UPI</span>
+                        </div>
+
+                        <button onclick="handleWithdraw()" id="withdraw-btn" class="w-full btn-orange py-6 rounded-[2rem] font-black uppercase text-sm shadow-xl flex items-center justify-center space-x-3">
+                            <span>Withdraw Coins</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                        
+                        <p class="text-[9px] text-center text-slate-600 font-bold uppercase tracking-widest">Estimated Arrival: 24-48 Working Hours</p>
+                    </div>
+                </div>
+
+                <!-- Trust Card -->
+                <div class="bg-blue-600/5 border border-blue-600/10 p-5 rounded-[2rem] flex items-start space-x-4">
+                    <i class="fas fa-shield-check text-blue-500 mt-1"></i>
+                    <p class="text-[9px] font-bold leading-relaxed text-slate-500 uppercase tracking-widest">
+                        Your transactions are protected by <span class="text-blue-500">AES-256</span> encryption. Please double-check your UPI ID before submission.
+                    </p>
+                </div>
+            </div>
+
+            <div id="view-history" class="view-content hidden space-y-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2">Transaction History</h3>
+                    <button onclick="loadHistory()" class="text-[10px] text-slate-500 font-black uppercase">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    </button>
+                </div>
+                <div id="history-list" class="space-y-4">
+                    <!-- History will be loaded dynamically -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav glass flex justify-around items-center">
+            <button onclick="switchTab('earn')" class="nav-btn flex flex-col items-center space-y-1 text-amber-500" data-tab="earn">
+                <i class="fas fa-rocket text-lg"></i>
+                <span class="text-[8px] font-black uppercase">Earn</span>
+            </button>
+            <button onclick="switchTab('refer')" class="nav-btn flex flex-col items-center space-y-1 text-slate-500" data-tab="refer">
+                <i class="fas fa-users text-lg"></i>
+                <span class="text-[8px] font-black uppercase">Refer</span>
+            </button>
+            <button onclick="switchTab('withdraw')" class="nav-btn flex flex-col items-center space-y-1 text-slate-500" data-tab="withdraw">
+                <i class="fas fa-wallet text-lg"></i>
+                <span class="text-[8px] font-black uppercase">Withdraw</span>
+            </button>
+            <button onclick="switchTab('history')" class="nav-btn flex flex-col items-center space-y-1 text-slate-500" data-tab="history">
+                <i class="fas fa-list text-lg"></i>
+                <span class="text-[8px] font-black uppercase">History</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==============================================
+        // CONFIGURATION
+        // ==============================================
+        const ADMIN_PASSWORD = "Vivek2009";
+        const COIN_TO_RUPEE_RATE = 0.01; // 1 coin = ₹0.01
+
+        // ==============================================
+        // AUTHENTICATION SYSTEM
+        // ==============================================
+        
+        // Initialize users database
+        function initializeUsersDB() {
+            if (!localStorage.getItem('earningHubUsers')) {
+                // Create default users
+                const users = {
+                    // Demo User
+                    'demo': {
+                        id: 'user_1',
+                        firstname: 'Demo',
+                        lastname: 'User',
+                        email: 'demo@earninghub.com',
+                        username: 'demo',
+                        password: '123456',
+                        coins: 500,
+                        referralCode: 'EH-DEMO-01',
+                        totalEarned: 500,
+                        totalWithdrawn: 0,
+                        completedTasks: {},
+                        referrals: 0,
+                        referralBonus: 0,
+                        upiId: '',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString(),
+                        isAdmin: false
+                    },
+                    // Admin User
+                    'admin': {
+                        id: 'admin_1',
+                        firstname: 'Admin',
+                        lastname: 'User',
+                        email: 'admin@earninghub.com',
+                        username: 'admin',
+                        password: 'Vivek2009',
+                        coins: 10000,
+                        referralCode: 'EH-ADMIN',
+                        totalEarned: 10000,
+                        totalWithdrawn: 0,
+                        completedTasks: {},
+                        referrals: 0,
+                        referralBonus: 0,
+                        upiId: '',
+                        createdAt: new Date().toISOString(),
+                        lastLogin: new Date().toISOString(),
+                        isAdmin: true
+                    }
+                };
+                localStorage.setItem('earningHubUsers', JSON.stringify(users));
+            }
+        }
+
+        // Get all users
+        function getAllUsers() {
+            const users = localStorage.getItem('earningHubUsers');
+            return users ? JSON.parse(users) : {};
+        }
+
+        // Get specific user
+        function getUser(username) {
+            const users = getAllUsers();
+            return users[username];
+        }
+
+        // Save user
+        function saveUser(username, userData) {
+            const users = getAllUsers();
+            users[username] = userData;
+            localStorage.setItem('earningHubUsers', JSON.stringify(users));
+        }
+
+        // Get current logged in user
+        function getCurrentUser() {
+            const currentUsername = localStorage.getItem('currentUser');
+            if (!currentUsername) return null;
+            return getUser(currentUsername);
+        }
+
+        // Set current user
+        function setCurrentUser(username) {
+            localStorage.setItem('currentUser', username);
+            const user = getUser(username);
+            if (user) {
+                user.lastLogin = new Date().toISOString();
+                saveUser(username, user);
+            }
+        }
+
+        // Logout user
+        function logoutUser() {
+            localStorage.removeItem('currentUser');
+        }
+
+        // Check if user is logged in
+        function isLoggedIn() {
+            return !!localStorage.getItem('currentUser');
+        }
+
+        // ==============================================
+        // DATA MANAGEMENT (Per User)
+        // ==============================================
+        
+        // Get tasks (global for all users)
+        function getTasks() {
+            const data = localStorage.getItem('earningHubTasks');
+            if (!data) {
+                const defaultTasks = [
+                    {
+                        id: 'task_1',
+                        name: 'Subscribe to YouTube Channel',
+                        reward: 50,
+                        description: 'Subscribe to our official YouTube channel',
+                        type: 'youtube',
+                        link: 'https://youtube.com',
+                        active: true,
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 'task_2',
+                        name: 'Join Telegram Group',
+                        reward: 30,
+                        description: 'Join our official Telegram group for updates',
+                        type: 'telegram',
+                        link: 'https://t.me',
+                        active: true,
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: 'task_3',
+                        name: 'Visit Our Website',
+                        reward: 100,
+                        description: 'Visit our website for 30 seconds',
+                        type: 'website',
+                        link: 'https://earninghub.com',
+                        active: true,
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem('earningHubTasks', JSON.stringify(defaultTasks));
+                return defaultTasks;
+            }
+            return JSON.parse(data);
+        }
+
+        // Save tasks
+        function saveTasks(tasks) {
+            localStorage.setItem('earningHubTasks', JSON.stringify(tasks));
+        }
+
+        // Get withdrawals for current user
+        function getWithdrawals() {
+            const userId = getCurrentUser()?.id;
+            if (!userId) return [];
+            
+            const data = localStorage.getItem(`earningHubWithdrawals_${userId}`);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save withdrawals for current user
+        function saveWithdrawals(withdrawals) {
+            const userId = getCurrentUser()?.id;
+            if (!userId) return;
+            
+            localStorage.setItem(`earningHubWithdrawals_${userId}`, JSON.stringify(withdrawals));
+        }
+
+        // Get transactions for current user
+        function getTransactions() {
+            const userId = getCurrentUser()?.id;
+            if (!userId) return [];
+            
+            const data = localStorage.getItem(`earningHubTransactions_${userId}`);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save transactions for current user
+        function saveTransactions(transactions) {
+            const userId = getCurrentUser()?.id;
+            if (!userId) return;
+            
+            localStorage.setItem(`earningHubTransactions_${userId}`, JSON.stringify(transactions));
+        }
+
+        // ==============================================
+        // TOAST NOTIFICATION SYSTEM
+        // ==============================================
+        function showToast(type, title, message) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMessage = document.getElementById('toast-message');
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                info: 'fa-info-circle',
+                warning: 'fa-exclamation-triangle'
+            };
+            
+            toastIcon.className = `fas ${icons[type] || icons.info}`;
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            toast.className = `toast toast-${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==============================================
+        // AUTH PAGE FUNCTIONS
+        // ==============================================
+        function switchToLogin() {
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById('login-form').classList.add('active');
+        }
+
+        function switchToRegister() {
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById('register-form').classList.add('active');
+        }
+
+        function showForgotPassword() {
+            document.querySelectorAll('.auth-form').forEach(form => {
+                form.classList.remove('active');
+            });
+            document.getElementById('forgot-password-form').classList.add('active');
+        }
+
+        // ==============================================
+        // INITIALIZE APP
+        // ==============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('App initialized with Register form first');
+            
+            // Initialize database
+            initializeUsersDB();
+            
+            // Check if user is already logged in
+            if (isLoggedIn()) {
+                showMainApp();
+            } else {
+                showAuthPage();
+            }
+
+            // Login form submission
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+
+            // Register form submission
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+
+            // Forgot password form
+            document.getElementById('forgotPasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleForgotPassword();
+            });
+
+            // Admin: Add Task form
+            document.getElementById('add-task-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewTask();
+            });
+        });
+
+        // ==============================================
+        // AUTH HANDLERS
+        // ==============================================
+        function handleLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            if (!username || !password) {
+                showToast('error', 'Missing Info', 'Please enter username and password');
+                return;
+            }
+            
+            // Find user by username or email
+            const users = getAllUsers();
+            let user = null;
+            let userKey = null;
+            
+            // Check by username
+            if (users[username]) {
+                user = users[username];
+                userKey = username;
+            } else {
+                // Check by email
+                for (const key in users) {
+                    if (users[key].email === username) {
+                        user = users[key];
+                        userKey = key;
+                        break;
+                    }
+                }
+            }
+            
+            if (!user) {
+                showToast('error', 'Login Failed', 'User not found');
+                return;
+            }
+            
+            if (user.password !== password) {
+                showToast('error', 'Login Failed', 'Incorrect password');
+                return;
+            }
+            
+            // Login successful
+            setCurrentUser(userKey);
+            showMainApp();
+            showToast('success', 'Welcome Back!', `Logged in as ${user.firstname}`);
+        }
+
+        function handleRegister() {
+            const firstname = document.getElementById('register-firstname').value.trim();
+            const lastname = document.getElementById('register-lastname').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const referralCode = document.getElementById('register-referral').value.trim();
+            const terms = document.getElementById('register-terms').checked;
+            
+            // Validation
+            if (!firstname || !lastname || !email || !username || !password || !confirmPassword) {
+                showToast('error', 'Missing Info', 'Please fill all fields');
+                return;
+            }
+            
+            if (!terms) {
+                showToast('error', 'Terms Required', 'You must agree to terms and conditions');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showToast('error', 'Weak Password', 'Password must be at least 6 characters');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showToast('error', 'Password Mismatch', 'Passwords do not match');
+                return;
+            }
+            
+            // Check if username already exists
+            const users = getAllUsers();
+            if (users[username]) {
+                showToast('error', 'Username Taken', 'This username is already registered');
+                return;
+            }
+            
+            // Check if email already exists
+            for (const key in users) {
+                if (users[key].email === email) {
+                    showToast('error', 'Email Registered', 'This email is already registered');
+                    return;
+                }
+            }
+            
+            // Process referral code if provided
+            let referralBonus = 0;
+            if (referralCode) {
+                // Find user with this referral code
+                let referrerFound = false;
+                for (const key in users) {
+                    if (users[key].referralCode === referralCode) {
+                        referrerFound = true;
+                        // Give bonus to referrer
+                        users[key].referralBonus = (users[key].referralBonus || 0) + 100;
+                        users[key].referrals = (users[key].referrals || 0) + 1;
+                        saveUser(key, users[key]);
+                        
+                        // Give bonus to new user
+                        referralBonus = 50;
+                        break;
+                    }
+                }
+                
+                if (!referrerFound) {
+                    showToast('error', 'Invalid Referral', 'Referral code is invalid');
+                    return;
+                }
+            }
+            
+            // Generate new referral code
+            const newReferralCode = generateReferralCode();
+            
+            // Create new user
+            const newUser = {
+                id: 'user_' + Date.now(),
+                firstname: firstname,
+                lastname: lastname,
+                email: email,
+                username: username,
+                password: password,
+                coins: 100 + referralBonus, // Welcome bonus + referral bonus
+                referralCode: newReferralCode,
+                totalEarned: 100 + referralBonus,
+                totalWithdrawn: 0,
+                completedTasks: {},
+                referrals: 0,
+                referralBonus: 0,
+                upiId: '',
+                createdAt: new Date().toISOString(),
+                lastLogin: new Date().toISOString(),
+                isAdmin: false
+            };
+            
+            // Save user
+            saveUser(username, newUser);
+            setCurrentUser(username);
+            
+            showMainApp();
+            showToast('success', 'Registration Successful!', `Welcome ${firstname}! You received ${100 + referralBonus} coins.`);
+        }
+
+        function handleForgotPassword() {
+            const email = document.getElementById('forgot-email').value.trim();
+            
+            if (!email) {
+                showToast('error', 'Email Required', 'Please enter your email');
+                return;
+            }
+            
+            // In a real app, you would send a password reset email
+            // For demo, we'll just show a message
+            showToast('info', 'Reset Link Sent', 'Password reset link sent to your email (demo)');
+            setTimeout(() => {
+                switchToLogin();
+            }, 2000);
+        }
+
+        function generateReferralCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = 'EH';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // ==============================================
+        // UI NAVIGATION
+        // ==============================================
+        function showAuthPage() {
+            document.getElementById('auth-page').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            const user = getCurrentUser();
+            if (!user) {
+                showAuthPage();
+                return;
+            }
+            
+            document.getElementById('auth-page').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('admin-panel').classList.add('hidden');
+            
+            // Load user data
+            updateUI();
+            loadTasksUI();
+            loadReferralStats();
+            
+            // Show welcome message
+            showToast('success', 'Welcome!', `Hello ${user.firstname}! Start earning coins.`);
+        }
+
+        // ==============================================
+        // USER DATA MANAGEMENT
+        // ==============================================
+        function updateUI() {
+            const user = getCurrentUser();
+            if (!user) return;
+            
+            document.getElementById('display-coins').textContent = user.coins || 0;
+            document.getElementById('display-cash').textContent = `₹${((user.coins || 0) * COIN_TO_RUPEE_RATE).toFixed(2)}`;
+            document.getElementById('username').textContent = user.username || 'User';
+            document.getElementById('referral-code').textContent = user.referralCode || 'EH-GUEST';
+            
+            // Set user avatar
+            const avatar = document.getElementById('user-avatar');
+            if (user.firstname) {
+                avatar.textContent = user.firstname.charAt(0).toUpperCase();
+            } else {
+                avatar.textContent = 'U';
+            }
+        }
+
+        // ==============================================
+        // TASKS MANAGEMENT
+        // ==============================================
+        function loadTasksUI() {
+            const tasksContainer = document.getElementById('tasks-container');
+            tasksContainer.innerHTML = '';
+            
+            const tasks = getTasks();
+            const user = getCurrentUser();
+            const today = new Date().toDateString();
+            
+            if (tasks.length === 0) {
+                tasksContainer.innerHTML = `
+                    <div class="glass p-6 rounded-[2.2rem] text-center">
+                        <p class="text-slate-500">No tasks available yet</p>
+                        <p class="text-slate-400 text-sm mt-2">Check back later!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            tasks.forEach((task) => {
+                if (!task.active) return;
+                
+                const isCompleted = user.completedTasks && 
+                    user.completedTasks[task.id] === today;
+                
+                const taskCard = document.createElement('div');
+                taskCard.className = `glass p-6 rounded-[2.2rem] flex items-center justify-between task-card ${isCompleted ? 'opacity-50' : ''}`;
+                
+                if (!isCompleted) {
+                    taskCard.onclick = () => completeTask(task.id, task.name, task.reward);
+                }
+                
+                let icon = 'fa-tasks';
+                let iconColor = 'text-amber-500';
+                let bgColor = 'bg-amber-500/10';
+                
+                switch(task.type) {
+                    case 'youtube':
+                        icon = 'fa-youtube';
+                        iconColor = 'text-red-500';
+                        bgColor = 'bg-red-500/10';
+                        break;
+                    case 'telegram':
+                        icon = 'fa-telegram';
+                        iconColor = 'text-blue-500';
+                        bgColor = 'bg-blue-500/10';
+                        break;
+                    case 'website':
+                        icon = 'fa-globe';
+                        iconColor = 'text-emerald-500';
+                        bgColor = 'bg-emerald-500/10';
+                        break;
+                }
+                
+                taskCard.innerHTML = `
+                    <div class="flex items-center space-x-5">
+                        <div class="w-14 h-14 rounded-2xl ${bgColor} border ${iconColor}/20 ${iconColor} flex items-center justify-center">
+                            <i class="fab ${icon} text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-black uppercase">${task.name}</h4>
+                            <p class="text-[9px] text-slate-500 font-bold mt-1 uppercase">${task.description || 'Complete task'}</p>
+                            ${isCompleted ? '<p class="text-[8px] text-emerald-500 font-bold mt-1">✓ Completed Today</p>' : ''}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-black text-white">${task.reward} <i class="fas fa-coins text-amber-500 text-[10px]"></i></p>
+                        ${task.link ? `<a href="${task.link}" target="_blank" class="text-[10px] text-slate-500 font-bold mt-1 block">Visit →</a>` : ''}
+                    </div>
+                `;
+                
+                tasksContainer.appendChild(taskCard);
+            });
+        }
+
+        function completeTask(taskId, taskName, reward) {
+            const user = getCurrentUser();
+            if (!user) return;
+            
+            const today = new Date().toDateString();
+            
+            if (user.completedTasks && user.completedTasks[taskId] === today) {
+                showToast('info', 'Already Completed', 'You completed this task today');
+                return;
+            }
+            
+            const confirmComplete = confirm(`Complete "${taskName}" for ${reward} coins?`);
+            if (!confirmComplete) return;
+            
+            // Update completed tasks
+            user.completedTasks = user.completedTasks || {};
+            user.completedTasks[taskId] = today;
+            
+            // Update coins
+            user.coins += reward;
+            user.totalEarned += reward;
+            
+            // Save user data
+            saveUser(user.username, user);
+            setCurrentUser(user.username);
+            
+            // Record transaction
+            const transactions = getTransactions();
+            transactions.push({
+                id: 't_' + Date.now(),
+                type: 'task_reward',
+                amount: reward,
+                description: taskName,
+                status: 'completed',
+                timestamp: new Date().toISOString()
+            });
+            saveTransactions(transactions);
+            
+            // Update UI
+            updateUI();
+            loadTasksUI();
+            showToast('success', 'Task Completed!', `You earned ${reward} coins`);
+        }
+
+        // ==============================================
+        // REFERRAL SYSTEM
+        // ==============================================
+        function loadReferralStats() {
+            const user = getCurrentUser();
+            if (!user) return;
+            
+            document.getElementById('total-invites').textContent = user.referrals || 0;
+            document.getElementById('total-bonus').textContent = user.referralBonus || 0;
+        }
+
+        // ==============================================
+        // WITHDRAWAL SYSTEM
+        // ==============================================
+        window.updateWithdrawPreview = function(value) {
+            const amount = parseInt(value) || 0;
+            document.getElementById('preview-cash-val').textContent = `₹${(amount * COIN_TO_RUPEE_RATE).toFixed(2)}`;
+        };
+
+        window.handleWithdraw = function() {
+            const user = getCurrentUser();
+            if (!user) return;
+            
+            const amountInput = document.getElementById('withdraw-amount');
+            const upiInput = document.getElementById('withdraw-upi');
+            const withdrawBtn = document.getElementById('withdraw-btn');
+            
+            const amount = parseInt(amountInput.value);
+            const upi = upiInput.value.trim();
+            
+            if (!amount || amount < 1000) {
+                showToast('error', 'Minimum 1000', 'Minimum withdrawal is 1,000 coins');
+                return;
+            }
+            
+            if (amount > user.coins) {
+                showToast('error', 'Insufficient Balance', 'You don\'t have enough coins');
+                return;
+            }
+            
+            if (!upi || !upi.includes('@')) {
+                showToast('error', 'Invalid UPI', 'Please enter a valid UPI ID');
+                return;
+            }
+            
+            const confirmWithdraw = confirm(`Withdraw ${amount} coins (₹${(amount * COIN_TO_RUPEE_RATE).toFixed(2)}) to ${upi}?`);
+            if (!confirmWithdraw) return;
+            
+            try {
+                withdrawBtn.innerHTML = '<div class="loader"></div>';
+                withdrawBtn.disabled = true;
+                
+                // Create withdrawal record
+                const withdrawals = getWithdrawals();
+                const withdrawalId = 'W-' + Date.now();
+                
+                withdrawals.push({
+                    id: withdrawalId,
+                    username: user.username,
+                    amount: amount,
+                    cashAmount: amount * COIN_TO_RUPEE_RATE,
+                    upi: upi,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                });
+                saveWithdrawals(withdrawals);
+                
+                // Update user balance
+                user.coins -= amount;
+                user.totalWithdrawn += amount;
+                user.upiId = upi;
+                saveUser(user.username, user);
+                
+                // Record transaction
+                const transactions = getTransactions();
+                transactions.push({
+                    id: 't_' + Date.now(),
+                    type: 'withdrawal',
+                    amount: amount,
+                    description: `Withdrawal to ${upi}`,
+                    status: 'pending',
+                    upi: upi,
+                    transactionId: withdrawalId,
+                    timestamp: new Date().toISOString()
+                });
+                saveTransactions(transactions);
+                
+                // Reset form
+                amountInput.value = '';
+                upiInput.value = '';
+                document.getElementById('preview-cash-val').textContent = '₹0.00';
+                
+                // Update UI
+                updateUI();
+                showToast('success', 'Withdrawal Initiated!', `₹${(amount * COIN_TO_RUPEE_RATE).toFixed(2)} will be sent to ${upi}`);
+                
+            } catch (error) {
+                console.error('Withdrawal error:', error);
+                showToast('error', 'Withdrawal Failed', 'Please try again');
+            } finally {
+                withdrawBtn.innerHTML = 'Withdraw Coins';
+                withdrawBtn.disabled = false;
+            }
+        };
+
+        // ==============================================
+        // TRANSACTION HISTORY
+        // ==============================================
+        function loadHistory() {
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            
+            const transactions = getTransactions();
+            
+            if (transactions.length === 0) {
+                historyList.innerHTML = `
+                    <div class="glass p-6 rounded-[2.2rem] text-center">
+                        <p class="text-slate-500">No transactions yet</p>
+                        <p class="text-slate-400 text-sm mt-2">Complete tasks to see history</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by date (newest first)
+            transactions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            // Show only latest 10
+            const recentTransactions = transactions.slice(0, 10);
+            
+            recentTransactions.forEach((data) => {
+                const date = new Date(data.timestamp);
+                const dateStr = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+                
+                const statusColor = data.status === 'completed' ? 'emerald' : 
+                                  data.status === 'pending' ? 'amber' : 'red';
+                const statusIcon = data.status === 'completed' ? 'fa-check-circle' :
+                                 data.status === 'pending' ? 'fa-hourglass-half' : 'fa-times-circle';
+                
+                const transactionItem = document.createElement('div');
+                transactionItem.className = "glass p-6 rounded-[2.2rem] space-y-4";
+                transactionItem.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-${statusColor}-500">
+                                <i class="fas ${data.type === 'withdrawal' ? 'fa-wallet' : 'fa-coins'}"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-black uppercase">${data.description || 'Transaction'}</p>
+                                <p class="text-[8px] text-slate-500 font-black mt-1 uppercase">${dateStr}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xl font-black ${data.type === 'withdrawal' ? 'text-red-500' : 'text-white'}">
+                                ${data.amount} <i class="fas fa-coins text-[10px]"></i>
+                            </p>
+                            <p class="text-[9px] ${data.type === 'withdrawal' ? 'text-red-500' : 'text-emerald-500'} font-black mt-1">
+                                ${data.type === 'withdrawal' ? '-' : '+'}₹${(data.amount * COIN_TO_RUPEE_RATE).toFixed(2)}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-[9px] font-black uppercase pt-4 border-t border-white/5">
+                        <span class="text-${statusColor}-500">
+                            <i class="fas ${statusIcon} mr-2"></i>${data.status}
+                        </span>
+                        <span class="text-slate-500">${data.upi || ''}</span>
+                    </div>
+                `;
+                
+                historyList.appendChild(transactionItem);
+            });
+        }
+
+        // ==============================================
+        // REFERRAL FUNCTIONS
+        // ==============================================
+        window.copyReferral = function() {
+            const user = getCurrentUser();
+            if (!user) return;
+            
+            navigator.clipboard.writeText(user.referralCode)
+                .then(() => {
+                    showToast('success', 'Copied!', 'Referral code copied');
+                })
+                .catch(err => {
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = user.referralCode;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    showToast('success', 'Copied!', 'Referral code copied');
+                });
+        };
+
+        window.shareInvite = function() {
+            const user = getCurrentUser();
+            if (!user) return;
+            
+            const referralLink = window.location.href;
+            const message = `Join Earning Hub and earn money! Use my code: ${user.referralCode} to get 100 bonus coins! ${referralLink}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Earning Hub',
+                    text: message,
+                    url: referralLink
+                });
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+            }
+        };
+
+        // ==============================================
+        // ADMIN FUNCTIONS
+        // ==============================================
+
+        // Show Admin Login Modal
+        window.showAdminLogin = function() {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast('error', 'Login Required', 'Please login first');
+                return;
+            }
+            
+            if (!user.isAdmin) {
+                showToast('error', 'Access Denied', 'Admin access required');
+                return;
+            }
+            
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+        };
+
+        // Hide Admin Login Modal
+        window.hideAdminLogin = function() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+        };
+
+        // Admin Login
+        function adminLogin() {
+            const password = document.getElementById('admin-password').value;
+            const btn = document.getElementById('admin-login-btn');
+            const user = getCurrentUser();
+            
+            if (!user || !user.isAdmin) {
+                showToast('error', 'Access Denied', 'Admin access required');
+                return;
+            }
+            
+            if (password !== ADMIN_PASSWORD) {
+                showToast('error', 'Access Denied', 'Incorrect admin password');
+                return;
+            }
+            
+            try {
+                btn.innerHTML = '<div class="loader mx-auto"></div>';
+                btn.disabled = true;
+                
+                // Show admin panel
+                document.getElementById('main-app').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                document.getElementById('admin-login-modal').classList.add('hidden');
+                
+                // Load admin data
+                loadAdminStats();
+                loadAdminWithdrawals();
+                loadAdminUsers();
+                
+                showToast('success', 'Admin Access', 'Welcome to Admin Panel');
+                
+            } catch (error) {
+                console.error('Admin login error:', error);
+                showToast('error', 'Admin Error', error.message);
+            } finally {
+                btn.innerHTML = 'Access Admin Panel';
+                btn.disabled = false;
+            }
+        }
+
+        // Load Admin Stats
+        function loadAdminStats() {
+            const users = getAllUsers();
+            const allWithdrawals = getAllWithdrawals();
+            
+            document.getElementById('total-users').textContent = Object.keys(users).length;
+            document.getElementById('pending-withdrawals').textContent = 
+                allWithdrawals.filter(w => w.status === 'pending').length;
+        }
+
+        // Get all withdrawals (for admin)
+        function getAllWithdrawals() {
+            const users = getAllUsers();
+            let allWithdrawals = [];
+            
+            for (const username in users) {
+                const userId = users[username].id;
+                const userWithdrawals = localStorage.getItem(`earningHubWithdrawals_${userId}`);
+                if (userWithdrawals) {
+                    const withdrawals = JSON.parse(userWithdrawals);
+                    withdrawals.forEach(w => {
+                        w.user = users[username];
+                        allWithdrawals.push(w);
+                    });
+                }
+            }
+            
+            return allWithdrawals;
+        }
+
+        // Load Admin Withdrawals
+        function loadAdminWithdrawals() {
+            const tableBody = document.getElementById('withdrawals-table');
+            tableBody.innerHTML = '';
+            
+            const allWithdrawals = getAllWithdrawals();
+            
+            if (allWithdrawals.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-slate-500">No withdrawals yet</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort by date (newest first)
+            allWithdrawals.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            allWithdrawals.forEach((withdrawal) => {
+                const date = new Date(withdrawal.createdAt);
+                const dateStr = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const statusClass = withdrawal.status === 'pending' ? 'status-pending' :
+                                   withdrawal.status === 'approved' ? 'status-approved' : 'status-rejected';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="font-bold">${withdrawal.user?.username || 'User'}</div>
+                        <div class="text-[10px] text-slate-500">${withdrawal.user?.email || ''}</div>
+                    </td>
+                    <td>
+                        <div class="font-bold">${withdrawal.amount} coins</div>
+                        <div class="text-[10px] text-emerald-500">₹${withdrawal.cashAmount?.toFixed(2) || '0.00'}</div>
+                    </td>
+                    <td class="font-mono text-sm">${withdrawal.upi}</td>
+                    <td class="text-sm">${dateStr}</td>
+                    <td>
+                        <span class="${statusClass}">
+                            ${withdrawal.status}
+                        </span>
+                    </td>
+                    <td>
+                        ${withdrawal.status === 'pending' ? `
+                            <div class="flex space-x-2">
+                                <button onclick="approveWithdrawal('${withdrawal.user?.id}', '${withdrawal.id}')" 
+                                        class="bg-emerald-500/10 text-emerald-500 px-3 py-1 rounded-lg text-sm hover:bg-emerald-500/20">
+                                    Approve
+                                </button>
+                                <button onclick="rejectWithdrawal('${withdrawal.user?.id}', '${withdrawal.id}', ${withdrawal.amount})" 
+                                        class="bg-red-500/10 text-red-500 px-3 py-1 rounded-lg text-sm hover:bg-red-500/20">
+                                    Reject
+                                </button>
+                            </div>
+                        ` : 'Processed'}
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Load Admin Users
+        function loadAdminUsers() {
+            const tableBody = document.getElementById('users-table');
+            tableBody.innerHTML = '';
+            
+            const users = getAllUsers();
+            
+            if (Object.keys(users).length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-8 text-slate-500">No users found</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            Object.values(users).forEach((user) => {
+                if (user.isAdmin) return; // Skip admin from users table
+                
+                const date = new Date(user.createdAt);
+                const dateStr = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="font-bold">${user.firstname} ${user.lastname}</div>
+                        <div class="text-[10px] text-slate-500">@${user.username}</div>
+                    </td>
+                    <td class="text-sm">${user.email}</td>
+                    <td>
+                        <div class="font-bold">${user.coins || 0}</div>
+                        <div class="text-[10px] text-emerald-500">₹${((user.coins || 0) * COIN_TO_RUPEE_RATE).toFixed(2)}</div>
+                    </td>
+                    <td>${user.totalEarned || 0}</td>
+                    <td class="text-sm">${dateStr}</td>
+                    <td>
+                        <button onclick="addUserCoins('${user.username}', '${user.firstname}')" 
+                                class="bg-amber-500/10 text-amber-500 px-3 py-1 rounded-lg text-sm">
+                            Add Coins
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Add New Task (Admin)
+        async function addNewTask() {
+            const name = document.getElementById('task-name').value;
+            const reward = parseInt(document.getElementById('task-reward').value);
+            const description = document.getElementById('task-description').value;
+            const type = document.getElementById('task-type').value;
+            const link = document.getElementById('task-link').value;
+            
+            if (!name || !reward) {
+                showToast('error', 'Missing Info', 'Please fill task name and reward');
+                return;
+            }
+            
+            try {
+                const tasks = getTasks();
+                const newTask = {
+                    id: 'task_' + Date.now(),
+                    name: name,
+                    reward: reward,
+                    description: description,
+                    type: type,
+                    link: link || '',
+                    active: true,
+                    createdAt: new Date().toISOString()
+                };
+                
+                tasks.push(newTask);
+                saveTasks(tasks);
+                
+                // Clear form
+                document.getElementById('add-task-form').reset();
+                
+                // Reload tasks
+                showToast('success', 'Task Added', 'New task added successfully');
+                
+            } catch (error) {
+                console.error('Error adding task:', error);
+                showToast('error', 'Error', 'Failed to add task');
+            }
+        }
+
+        // Approve Withdrawal
+        function approveWithdrawal(userId, withdrawalId) {
+            if (!confirm('Approve this withdrawal?')) return;
+            
+            try {
+                const withdrawals = JSON.parse(localStorage.getItem(`earningHubWithdrawals_${userId}`) || '[]');
+                const withdrawalIndex = withdrawals.findIndex(w => w.id === withdrawalId);
+                
+                if (withdrawalIndex !== -1) {
+                    withdrawals[withdrawalIndex].status = 'approved';
+                    withdrawals[withdrawalIndex].approvedAt = new Date().toISOString();
+                    localStorage.setItem(`earningHubWithdrawals_${userId}`, JSON.stringify(withdrawals));
+                    
+                    loadAdminWithdrawals();
+                    loadAdminStats();
+                    showToast('success', 'Withdrawal Approved', 'Payment marked as completed');
+                }
+            } catch (error) {
+                console.error('Error approving withdrawal:', error);
+                showToast('error', 'Error', 'Failed to approve withdrawal');
+            }
+        }
+
+        // Reject Withdrawal
+        function rejectWithdrawal(userId, withdrawalId, amount) {
+            if (!confirm('Reject this withdrawal and return coins to user?')) return;
+            
+            try {
+                // Return coins to user
+                const users = getAllUsers();
+                let userToUpdate = null;
+                let userKey = null;
+                
+                for (const key in users) {
+                    if (users[key].id === userId) {
+                        userToUpdate = users[key];
+                        userKey = key;
+                        break;
+                    }
+                }
+                
+                if (userToUpdate) {
+                    userToUpdate.coins += amount;
+                    saveUser(userKey, userToUpdate);
+                }
+                
+                // Update withdrawal status
+                const withdrawals = JSON.parse(localStorage.getItem(`earningHubWithdrawals_${userId}`) || '[]');
+                const withdrawalIndex = withdrawals.findIndex(w => w.id === withdrawalId);
+                
+                if (withdrawalIndex !== -1) {
+                    withdrawals[withdrawalIndex].status = 'rejected';
+                    withdrawals[withdrawalIndex].rejectedAt = new Date().toISOString();
+                    localStorage.setItem(`earningHubWithdrawals_${userId}`, JSON.stringify(withdrawals));
+                }
+                
+                loadAdminWithdrawals();
+                loadAdminStats();
+                showToast('success', 'Withdrawal Rejected', 'Coins returned to user');
+                
+            } catch (error) {
+                console.error('Error rejecting withdrawal:', error);
+                showToast('error', 'Error', 'Failed to reject withdrawal');
+            }
+        }
+
+        // Add User Coins (Admin)
+        function addUserCoins(username, userName) {
+            const coins = prompt(`Add coins to ${userName} (${username}):`, '100');
+            if (!coins || isNaN(coins)) return;
+            
+            try {
+                const users = getAllUsers();
+                const user = users[username];
+                
+                if (user) {
+                    user.coins += parseInt(coins);
+                    user.totalEarned += parseInt(coins);
+                    saveUser(username, user);
+                    
+                    loadAdminUsers();
+                    showToast('success', 'Coins Added', `${coins} coins added to ${userName}`);
+                }
+            } catch (error) {
+                showToast('error', 'Error', 'Failed to add coins');
+            }
+        }
+
+        // ==============================================
+        // UI FUNCTIONS
+        // ==============================================
+        window.switchTab = function(tabId) {
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.classList.add('hidden');
+            });
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-amber-500');
+                btn.classList.add('text-slate-500');
+                if (btn.getAttribute('data-tab') === tabId) {
+                    btn.classList.add('text-amber-500');
+                    btn.classList.remove('text-slate-500');
+                }
+            });
+
+            if (tabId === 'history') loadHistory();
+            if (tabId === 'refer') loadReferralStats();
+        };
+
+        window.refreshTasks = function() {
+            loadTasksUI();
+            showToast('info', 'Refreshed', 'Tasks refreshed');
+        };
+
+        window.refreshAdminData = function() {
+            loadAdminStats();
+            loadAdminWithdrawals();
+            loadAdminUsers();
+            showToast('info', 'Refreshed', 'Admin data refreshed');
+        };
+
+        window.logoutAdmin = function() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+        };
+
+        window.logout = function() {
+            logoutUser();
+            showAuthPage();
+            showToast('success', 'Logged Out', 'Come back soon!');
+        };
+    </script>
+</body>
+</html>
